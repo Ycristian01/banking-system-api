@@ -8,5 +8,10 @@ Rails.application.routes.draw do
     sessions: "users/sessions",
     registrations: "users/registrations"
   }
+
+  namespace :banks do
+    post 'accounts'
+  end
+    
   get "up" => "rails/health#show", as: :rails_health_check
 end
