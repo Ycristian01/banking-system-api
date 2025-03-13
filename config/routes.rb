@@ -10,8 +10,8 @@ Rails.application.routes.draw do
   }
 
   namespace :banks do
-    post 'accounts'
+    post "accounts"
   end
-    
+
   get "up" => "rails/health#show", as: :rails_health_check
 end

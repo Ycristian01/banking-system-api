@@ -1,4 +1,4 @@
-require 'nokogiri'
+require "nokogiri"
 
 class BankScrapperService
   BANK_URL = ENV["BANK_TESTING_URL"]
@@ -9,9 +9,9 @@ class BankScrapperService
     token, cookies = auth_token_and_cookies
 
     response_login = HTTParty.post("#{BANK_URL}/users/sign_in",
-      headers: { 
+      headers: {
         "Cookie" => cookies,
-        "Content-Type" => "application/x-www-form-urlencoded" 
+        "Content-Type" => "application/x-www-form-urlencoded"
       },
       body: {
         authenticity_token: token,
@@ -26,14 +26,14 @@ class BankScrapperService
 
   def accounts_info(response)
     doc = Nokogiri::HTML(response.body)
-    accounts = doc.css('.card.h-100.hover-shadow')
+    accounts = doc.css(".card.h-100.hover-shadow")
 
     account_data = accounts.map do |account|
       {
-        account_type: account.at_css('.card-title')&.text&.strip,
-        account_number: account.at_css('.font-monospace')&.text&.strip,
-        current_balance: account.at_css('h3')&.text&.strip,
-        available_balance: account.at_css('h4.text-success')&.text&.strip
+        account_type: account.at_css(".card-title")&.text&.strip,
+        account_number: account.at_css(".font-monospace")&.text&.strip,
+        current_balance: account.at_css("h3")&.text&.strip,
+        available_balance: account.at_css("h4.text-success")&.text&.strip
       }
     end
 
@@ -44,9 +44,9 @@ class BankScrapperService
     response = HTTParty.get("#{BANK_URL}/users/sign_in")
     doc = Nokogiri::HTML(response.body)
 
-    token = doc.at('input[name="authenticity_token"]')&.[]('value')
+    token = doc.at('input[name="authenticity_token"]')&.[]("value")
 
-    [token, get_cookies(response)]
+    [ token, get_cookies(response) ]
   end
 
   def get_cookies(response)

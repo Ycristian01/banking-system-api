@@ -1,6 +1,6 @@
 class BanksController < ApplicationController
   before_action :authenticate_user!
-  
+
   def accounts
     data = BankScrapperService.new.bank_login
 
