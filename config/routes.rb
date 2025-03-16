@@ -9,8 +9,10 @@ Rails.application.routes.draw do
     registrations: "users/registrations"
   }
 
-  namespace :banks do
-    post "accounts"
+  resources :accounts, param: :account_number, only: [ :index, :show ] do
+    collection do
+      post :refresh
+    end
   end
 
   get "up" => "rails/health#show", as: :rails_health_check
