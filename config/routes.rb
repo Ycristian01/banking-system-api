@@ -15,10 +15,6 @@ Rails.application.routes.draw do
     end
   end
 
-  namespace :banks do
-    post "accounts"
-  end
-
   resources :transactions, only: [ :index ] do
     collection do
       post :refresh

@@ -2,6 +2,13 @@ require "nokogiri"
 include CookiesHelper
 
 class TransactionsScrapperService
+  attr_reader :account, :cookies, :page
+
+  ERRORS = {
+    "transactions_failed" => "The transactions fetching request was not successful",
+    "attributes_left" => "The transaction attributes are incomplete:"
+  }
+
   def initialize(account, cookies, page = 1)
     @account = account
     @cookies = cookies
@@ -22,15 +29,18 @@ class TransactionsScrapperService
     transactions = []
 
     response = fetch_transactions
-    transactions = parse_transactions(response.body)
 
-    transactions
+    transactions = parse_transactions(response.body)
   end
 
   def fetch_transactions
-    response = HTTParty.get("#{Constants::BANK_URL}#{Constants::DASHBOARD_EP}#{@account.url_index}/transactions_table#{@page > 1 ? "?page=#{@page}" : ''}",
+    response = HTTParty.get("#{Constants::BANK_URL + Constants::DASHBOARD_EP}#{@account.url_index}/transactions_table#{@page > 1 ? "?page=#{@page}" : ''}",
       headers: { "Cookie" => @cookies }
     )
+
+    raise HTTParty::Error, ERRORS["transactions_failed"] unless response.success?
+
+    response
   end
 
   def parse_transactions(html)
@@ -41,21 +51,16 @@ class TransactionsScrapperService
       columns = row.css("td")
       next if columns.empty?
 
-      reference_id = columns[0].text.strip
-      date = columns[1].text.strip
-      description = columns[2].text.strip
-      transaction_type = columns[3].text.strip
-      amount = extract_amount(columns[4].text)
-      status = columns[5].text.strip
-
       transactions << {
-        reference_id: reference_id,
-        transaction_type: transaction_type,
-        status: status,
-        amount: amount[:value],
-        description: description,
-        date: date
+        reference_id: columns[0].text.strip,
+        transaction_type: columns[3].text.strip,
+        status: columns[5].text.strip,
+        amount: extract_amount(columns[4].text),
+        description: columns[2].text.strip,
+        date: columns[1].text.strip
       }
+
+      raise StandardError, "#{ERRORS["attributes_left"]} #{transactions.last}" if transactions.last.values.any?(&:blank?)
     end
 
     transactions
@@ -68,7 +73,7 @@ class TransactionsScrapperService
     value = match[3].gsub(",", "").to_f
     value *= -1 if match[1] == "-"
 
-    { value: value, currency: match[2] }
+    value
   end
 
   def store_transactions(transactions)

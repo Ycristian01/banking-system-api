@@ -6,34 +6,42 @@ class TransactionsController < ApplicationController
   def refresh
     account = current_user.accounts.find_by(account_number: refresh_params[:account_number])
 
-    render json: { error: "Account not found" }, status: :not_found unless account
+    if account
+      begin
+        cookies = @current_user.bank_cookies
 
-    cookies = @current_user.bank_cookies
+        if cookies.blank?
+          response = BankLoginService.new(@current_user).login
+          cookies = get_cookies(response)
+        end
 
-    if cookies.blank?
-      response = BankLoginService.new(@current_user).login
-      cookies = get_cookies(response)
+        data = TransactionsScrapperService.new(account, cookies, params[:page]).fetch
+
+        render json: data, status: :ok
+      rescue StandardError, HTTParty::Error => e
+        render json: { error: e.message }, status: :unprocessable_entity
+      end
+    else
+      render json: { error: "Account not found" }, status: :not_found
     end
-
-    data = TransactionsScrapperService.new(account, cookies, params[:page]).fetch
-
-    render json: data, status: data ? :ok : :unprocessable_entity
   end
 
   def index
     account = current_user.accounts.find_by(account_number: params[:account_number])
 
-    render json: { error: "Account not found" }, status: :not_found unless account
+    if account
+      start_date = Date.parse(index_params[:start_date]) if index_params[:start_date].present?
+      end_date = Date.parse(index_params[:end_date]) + 1 if index_params[:end_date].present?
 
-    start_date = Date.parse(index_params[:start_date]) if index_params[:start_date].present?
-    end_date = Date.parse(index_params[:end_date]) + 1 if index_params[:end_date].present?
+      transactions = account.transactions.where(date: start_date..end_date).order(date: :desc)
 
-    transactions = account.transactions.where(date: start_date..end_date).order(date: :desc)
-
-    if transactions
-      render json: TransactionSerializer.new(transactions).serializable_hash[:data].map { |acc| acc[:attributes] }, status: :ok
+      if transactions
+        render json: TransactionSerializer.new(transactions).serializable_hash[:data].map { |acc| acc[:attributes] }, status: :ok
+      else
+        render json: { error: "Transactions not found" }, status: :not_found
+      end
     else
-      render json: { error: "Transactions not found" }, status: :not_found
+      render json: { error: "Account not found" }, status: :not_found
     end
   end
 

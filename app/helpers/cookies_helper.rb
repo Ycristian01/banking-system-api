@@ -2,7 +2,7 @@ module CookiesHelper
   def get_cookies(response)
     cookies = response.headers["set-cookie"]
 
-    raise ERRORS["cookies_failed"] unless cookies
+    raise StandardError, "bank cookies not found in response" unless cookies
 
     cookies
   end

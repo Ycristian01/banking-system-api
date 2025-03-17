@@ -3,6 +3,10 @@ require "nokogiri"
 class AccountsScrapperService
   attr_accessor :current_user
 
+  ERRORS = {
+    "not_in_dashboard" => "The accounts dashboard request was not successful"
+  }
+
   def initialize(current_user)
     @current_user = current_user
   end
@@ -47,9 +51,11 @@ class AccountsScrapperService
   def extract_accounts(html)
     doc = Nokogiri::HTML(html)
 
-    raise ERRORS["not_in_dashboard"] unless doc.at("title")&.text == "Dashboard - My Accounts"
+    raise StandardError, ERRORS["not_in_dashboard"] unless doc.at("title")&.text == "Dashboard - My Accounts"
 
     accounts = doc.css(".card.h-100.hover-shadow")
+
+    return [] if accounts.empty?
 
     account_data = accounts.map do |account|
       {
