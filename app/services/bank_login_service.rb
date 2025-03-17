@@ -1,0 +1,58 @@
+include CookiesHelper
+
+class BankLoginService
+  attr_accessor :current_user
+
+  ERRORS = {
+    "login_failed" => "The bank login request was not successful",
+    "request_failed" => "Bank request failed with status:",
+    "token_failed" => "authenticity_token not found in response"
+  }
+
+  def initialize(current_user)
+    @current_user = current_user
+  end
+
+  def login
+    token, cookies = fetch_bank_credentials
+
+    response = HTTParty.post("#{Constants::BANK_URL + Constants::LOGIN_EP}",
+      headers: {
+        "Cookie" => cookies,
+        "Content-Type" => "application/x-www-form-urlencoded"
+      },
+      body: {
+        authenticity_token: token,
+        user: { email: Constants::BANK_USERNAME, password: Constants::BANK_PASSWORD }
+      }
+    )
+
+    raise HTTParty::Error, ERRORS["login_failed"] unless response.success?
+
+    store_cookies(get_cookies(response))
+
+    response
+  end
+
+  private
+
+  def fetch_bank_credentials
+    response = HTTParty.get("#{Constants::BANK_URL + Constants::LOGIN_EP}")
+
+    raise HTTParty::Error, "#{ERRORS["request_failed"]} #{response.code}" unless response.success?
+
+    doc = Nokogiri::HTML(response.body)
+
+    token = doc.at('input[name="authenticity_token"]')&.[]("value")
+
+    raise StandardError, ERRORS["token_failed"] unless token
+
+    cookies = get_cookies(response)
+
+    [ token, cookies ]
+  end
+
+  def store_cookies(cookies)
+    @current_user.update(bank_cookies: cookies)
+  end
+end

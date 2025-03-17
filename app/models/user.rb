@@ -1,4 +1,5 @@
 class User < ApplicationRecord
+  has_many :accounts
   include Devise::JWT::RevocationStrategies::JTIMatcher
 
   devise :database_authenticatable, :registerable,
