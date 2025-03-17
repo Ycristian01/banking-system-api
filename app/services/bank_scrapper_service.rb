@@ -5,7 +5,7 @@ class BankScrapperService
 
   ERRORS = {
     "login_failed" => "Bank login request failed with status: ",
-    "not_in_dashboard" => "There was an error with the accounts data fetching",
+    "not_in_dashboard" => "There was an error with the accounts data fetching"
   }
 
   def initialize(current_user)
@@ -14,9 +14,9 @@ class BankScrapperService
 
   def fetch_bank_data
     login_response = bank_login
-    accounts = accounts_fetching(login_response)
-    
-    complete_accounts = build_transactions(accounts, login_response.headers["set-cookie"])
+    accounts = accounts_fetching(login_response.body)
+
+    complete_accounts = build_transactions(accounts, @current_user.bank_cookies)
 
     complete_accounts
   end
@@ -30,7 +30,6 @@ class BankScrapperService
 
     accounts.each_with_index do |account, index|
       loop do
-        puts "Fetching transactions for account ##{index + 1}, page #{page}..."
         response = fetch_transactions(cookies, index + 1, page)
         page_transactions = parse_transactions(page, response.body)
 
@@ -57,8 +56,8 @@ class BankScrapperService
     doc = Nokogiri::HTML(html)
     transactions = []
 
-    doc.css('tbody tr').each do |row|
-      columns = row.css('td')
+    doc.css("tbody tr").each do |row|
+      columns = row.css("td")
       next if columns.empty?
 
       reference_number = columns[0].text.strip
@@ -87,15 +86,15 @@ class BankScrapperService
     match = text.strip.match(/([+-])\s*([A-Z]+)([\d,.]+)/)
     return { value: nil, currency: nil } unless match
 
-    value = match[3].gsub(',', '').to_f
-    value *= -1 if match[1] == '-'
+    value = match[3].gsub(",", "").to_f
+    value *= -1 if match[1] == "-"
 
     { value: value, currency: match[2] }
   end
 
   def bank_login
     token, cookies = BankCredentialsScrapperService.new(Constants::LOGIN_EP).fetch_bank_credentials
-    
+
     response = HTTParty.post("#{Constants::BANK_URL}#{Constants::LOGIN_EP}",
       headers: {
         "Cookie" => cookies,
@@ -112,10 +111,10 @@ class BankScrapperService
     response
   end
 
-  def accounts_fetching(response)
-    doc = Nokogiri::HTML(response.body)
+  def accounts_fetching(html)
+    doc = Nokogiri::HTML(html)
 
-    raise ERRORS["not_in_dashboard"] unless doc.at('title')&.text == 'Dashboard - My Accounts'
+    raise ERRORS["not_in_dashboard"] unless doc.at("title")&.text == "Dashboard - My Accounts"
 
     accounts = doc.css(".card.h-100.hover-shadow")
 

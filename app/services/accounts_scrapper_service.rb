@@ -20,7 +20,7 @@ class AccountsScrapperService
   private
 
   def store_accounts(accounts)
-    accounts.each do |account|
+    accounts.each_with_index do |account, index|
       existing_account = Account.find_by(account_number: account[:account_number], user: @current_user)
 
       if existing_account
@@ -37,7 +37,9 @@ class AccountsScrapperService
         account_type: account[:account_type],
         account_number: account[:account_number],
         current_balance: account[:current_balance],
-        available_balance: account[:available_balance]
+        available_balance: account[:available_balance],
+        currency: account[:currency],
+        url_index: index + 1
       )
     end
   end
@@ -51,8 +53,9 @@ class AccountsScrapperService
 
     account_data = accounts.map do |account|
       {
-        account_type: account.at_css(".card-title")&.text&.strip,
         account_number: account.at_css(".font-monospace")&.text&.strip,
+        account_type: account.at_css(".card-title")&.text&.strip,
+        currency: account.at_css("h3")&.text&.strip[0..2],
         current_balance: account.at_css("h3")&.text&.strip&.gsub(/[^\d.-]/, "").to_d,
         available_balance: account.at_css("h4.text-success")&.text&.strip&.gsub(/[^\d.-]/, "").to_d
       }

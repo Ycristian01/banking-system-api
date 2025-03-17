@@ -15,5 +15,15 @@ Rails.application.routes.draw do
     end
   end
 
+  namespace :banks do
+    post "accounts"
+  end
+
+  resources :transactions, only: [ :index ] do
+    collection do
+      post :refresh
+    end
+  end
+
   get "up" => "rails/health#show", as: :rails_health_check
 end

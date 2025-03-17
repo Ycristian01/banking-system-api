@@ -1,3 +1,5 @@
+include CookiesHelper
+
 class BankLoginService
   attr_accessor :current_user
 
@@ -49,14 +51,6 @@ class BankLoginService
     cookies = get_cookies(response)
 
     [ bank_token, cookies ]
-  end
-
-  def get_cookies(response)
-    cookies = response.headers["set-cookie"]
-
-    raise ERRORS["cookies_failed"] unless cookies
-
-    cookies
   end
 
   def store_cookies(cookies)
