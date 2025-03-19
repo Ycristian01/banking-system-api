@@ -52,12 +52,12 @@ class TransactionsScrapperService
       next if columns.empty?
 
       transactions << {
-        reference_id: columns[0].text.strip,
-        transaction_type: columns[3].text.strip,
-        status: columns[5].text.strip,
-        amount: extract_amount(columns[4].text),
-        description: columns[2].text.strip,
-        date: columns[1].text.strip
+        reference_id: columns[0]&.text&.strip,
+        transaction_type: columns[3]&.text&.strip,
+        status: columns[5]&.text&.strip,
+        amount: extract_amount(columns[4]&.text),
+        description: columns[2]&.text&.strip,
+        date: columns[1]&.text&.strip
       }
 
       raise StandardError, "#{ERRORS["attributes_left"]} #{transactions.last}" if transactions.last.values.any?(&:blank?)

@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <title>Dashboard - My Accounts</title>
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="csrf-param" content="authenticity_token" />
+    <meta
+      name="csrf-token"
+      content="-vC4-c-xQZGtGjroKLEBMGIoqtna2pg9DN6rWAT_DT71d3ThFvMCDQC-EJy7EmYpefFII1OTzv4xg6njfiJHaw"
+    />
+
+    <link
+      rel="stylesheet"
+      href="/assets/application-b01963a140f39d835aa41e50c64518754b015dbd6ed0ad1046a27cefc75f2258.css"
+      data-turbo-track="reload"
+    />
+    <script
+      src="/assets/application-e80ce7b43f1f8c145a21db07390d740a6d72509d918acbaa7de2a8753ed023c0.js"
+      data-turbo-track="reload"
+    ></script>
+    <script
+      src="/assets/turbo-a6b3a37c3dae2061186942401d1053a3aaeb51c3ba30fa12fa3d7f56f4dfe6de.js"
+      type="module"
+    ></script>
+  </head>
+  <body class="d-flex flex-column min-vh-100">
+    <nav class="navbar navbar-expand-lg navbar-dark bg-primary">
+      <div class="container">
+        <a class="navbar-brand" href="/dashboard">
+          <i class="fas fa-landmark me-2"></i>Gringotts Wizarding Bank
+        </a>
+        <button
+          class="navbar-toggler"
+          type="button"
+          data-bs-toggle="collapse"
+          data-bs-target="#navbarNav"
+        >
+          <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarNav">
+          <ul class="navbar-nav me-auto">
+            <li class="nav-item"></li>
+            <li class="nav-item"></li>
+            <li class="nav-item"></li>
+          </ul>
+          <div class="navbar-nav">
+            <div class="nav-item dropdown">
+              <a
+                class="nav-link dropdown-toggle"
+                href="#"
+                id="navbarDropdown"
+                role="button"
+                data-bs-toggle="dropdown"
+              >
+                test-account@example.com
+              </a>
+              <ul class="dropdown-menu dropdown-menu-end">
+                <li><a class="dropdown-item" href="#">Profile</a></li>
+                <li><hr class="dropdown-divider" /></li>
+                <li>
+                  <form
+                    class="button_to"
+                    method="post"
+                    action="/users/sign_out"
+                  >
+                    <input
+                      type="hidden"
+                      name="_method"
+                      value="delete"
+                      autocomplete="off"
+                    /><button class="dropdown-item" type="submit">
+                      Sign out</button
+                    ><input
+                      type="hidden"
+                      name="authenticity_token"
+                      value="EST6CXZuAZeeGrycd4d_oTrwBA9wJUSTY8JAv-M1BzHPwtNdwY0i0V4i21Q8AIyKgVjOhBPLkLZsrZsvlJV2YA"
+                      autocomplete="off"
+                    />
+                  </form>
+                </li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </nav>
+
+    <main class="flex-shrink-0">
+      <div class="container my-4">
+        <div class="alert alert-success alert-dismissible fade show">
+          Signed in successfully.
+          <button
+            type="button"
+            class="btn-close"
+            data-bs-dismiss="alert"
+          ></button>
+        </div>
+
+        <!-- app/views/dashboard/index.html.erb -->
+        <div class="row">
+          <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+              <h1>My Accounts</h1>
+              <div class="d-flex gap-2">
+                <a class="btn btn-outline-primary" href="#">
+                  <i class="fas fa-download me-2"></i>Export
+                </a>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-md-6 col-lg-4 mb-4">
+            <a class="text-decoration-none" href="/dashboard/bank_account/1">
+              <div class="card h-100 hover-shadow">
+                <div class="card-header bg-primary text-white">
+                  <h5 class="card-title mb-0">
+                    <i class="fas fa-wallet me-2"></i>USD Account
+                  </h5>
+                </div>
+                <div class="card-body">
+                  <div class="mb-3">
+                    <small class="text-muted">Account Number</small>
+                    <p class="mb-0 font-monospace">36e56efc74f2e93cdebd</p>
+                  </div>
+
+                  <div class="mb-3">
+                    <small class="text-muted">Current Balance</small>
+                    <h3 class="mb-0">USD10,000.00</h3>
+                  </div>
+
+                  <div>
+                    <small class="text-muted">Available Balance</small>
+                    <h4 class="text-success mb-0">USD10,000.00</h4>
+                  </div>
+                </div>
+                <div class="card-footer bg-light">
+                  <div class="d-grid gap-2">
+                    <span class="btn btn-outline-primary">
+                      <i class="fas fa-eye me-2"></i>View Details
+                    </span>
+                  </div>
+                </div>
+              </div>
+            </a>
+          </div>
+          <div class="col-md-6 col-lg-4 mb-4">
+            <a class="text-decoration-none" href="/dashboard/bank_account/2">
+              <div class="card h-100 hover-shadow">
+                <div class="card-header bg-primary text-white">
+                  <h5 class="card-title mb-0">
+                    <i class="fas fa-wallet me-2"></i>EUR Account
+                  </h5>
+                </div>
+                <div class="card-body">
+                  <div class="mb-3">
+                    <small class="text-muted">Account Number</small>
+                    <p class="mb-0 font-monospace">3329a98ecaabbac901ec</p>
+                  </div>
+
+                  <div class="mb-3">
+                    <small class="text-muted">Current Balance</small>
+                    <h3 class="mb-0">EUR8,000.00</h3>
+                  </div>
+
+                  <div>
+                    <small class="text-muted">Available Balance</small>
+                    <h4 class="text-success mb-0">EUR8,000.00</h4>
+                  </div>
+                </div>
+                <div class="card-footer bg-light">
+                  <div class="d-grid gap-2">
+                    <span class="btn btn-outline-primary">
+                      <i class="fas fa-eye me-2"></i>View Details
+                    </span>
+                  </div>
+                </div>
+              </div>
+            </a>
+          </div>
+          <div class="col-md-6 col-lg-4 mb-4">
+            <a class="text-decoration-none" href="/dashboard/bank_account/3">
+              <div class="card h-100 hover-shadow">
+                <div class="card-header bg-primary text-white">
+                  <h5 class="card-title mb-0">
+                    <i class="fas fa-wallet me-2"></i>VES Account
+                  </h5>
+                </div>
+                <div class="card-body">
+                  <div class="mb-3">
+                    <small class="text-muted">Account Number</small>
+                    <p class="mb-0 font-monospace">40849c59eb179a96bf93</p>
+                  </div>
+
+                  <div class="mb-3">
+                    <small class="text-muted">Current Balance</small>
+                    <h3 class="mb-0">VES15,000.00</h3>
+                  </div>
+
+                  <div>
+                    <small class="text-muted">Available Balance</small>
+                    <h4 class="text-success mb-0">VES15,000.00</h4>
+                  </div>
+                </div>
+                <div class="card-footer bg-light">
+                  <div class="d-grid gap-2">
+                    <span class="btn btn-outline-primary">
+                      <i class="fas fa-eye me-2"></i>View Details
+                    </span>
+                  </div>
+                </div>
+              </div>
+            </a>
+          </div>
+          <div class="col-md-6 col-lg-4 mb-4">
+            <a class="text-decoration-none" href="/dashboard/bank_account/4">
+              <div class="card h-100 hover-shadow">
+                <div class="card-header bg-primary text-white">
+                  <h5 class="card-title mb-0">
+                    <i class="fas fa-wallet me-2"></i>DOP Account
+                  </h5>
+                </div>
+                <div class="card-body">
+                  <div class="mb-3">
+                    <small class="text-muted">Account Number</small>
+                    <p class="mb-0 font-monospace">549c26ab141d3ff07769</p>
+                  </div>
+
+                  <div class="mb-3">
+                    <small class="text-muted">Current Balance</small>
+                    <h3 class="mb-0">DOP50,000.00</h3>
+                  </div>
+
+                  <div>
+                    <small class="text-muted">Available Balance</small>
+                    <h4 class="text-success mb-0">DOP50,000.00</h4>
+                  </div>
+                </div>
+                <div class="card-footer bg-light">
+                  <div class="d-grid gap-2">
+                    <span class="btn btn-outline-primary">
+                      <i class="fas fa-eye me-2"></i>View Details
+                    </span>
+                  </div>
+                </div>
+              </div>
+            </a>
+          </div>
+          <div class="col-md-6 col-lg-4 mb-4">
+            <a class="text-decoration-none" href="/dashboard/bank_account/5">
+              <div class="card h-100 hover-shadow">
+                <div class="card-header bg-primary text-white">
+                  <h5 class="card-title mb-0">
+                    <i class="fas fa-wallet me-2"></i>COP Account
+                  </h5>
+                </div>
+                <div class="card-body">
+                  <div class="mb-3">
+                    <small class="text-muted">Account Number</small>
+                    <p class="mb-0 font-monospace">8bff0e6ee99d9a289fa3</p>
+                  </div>
+
+                  <div class="mb-3">
+                    <small class="text-muted">Current Balance</small>
+                    <h3 class="mb-0">COP150,000,000.00</h3>
+                  </div>
+
+                  <div>
+                    <small class="text-muted">Available Balance</small>
+                    <h4 class="text-success mb-0">COP150,000,000.00</h4>
+                  </div>
+                </div>
+                <div class="card-footer bg-light">
+                  <div class="d-grid gap-2">
+                    <span class="btn btn-outline-primary">
+                      <i class="fas fa-eye me-2"></i>View Details
+                    </span>
+                  </div>
+                </div>
+              </div>
+            </a>
+          </div>
+
+          <div class="col-md-6 col-lg-4 mb-4">
+            <div class="card h-100 border-dashed">
+              <a
+                class="card-body text-center text-decoration-none d-flex align-items-center justify-content-center"
+                href="#"
+              >
+                <div>
+                  <i class="fas fa-plus-circle fa-3x text-primary mb-3"></i>
+                  <h5 class="text-primary">Open New Account</h5>
+                  <p class="text-muted mb-0">
+                    Create an account in any available currency
+                  </p>
+                </div>
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <footer class="footer mt-auto py-3 bg-light">
+      <div class="container">
+        <div class="row">
+          <div class="col-md-6"></div>
+          <div class="col-md-6 text-end">
+            <a href="#" class="text-muted me-3">Privacy Policy</a>
+            <a href="#" class="text-muted">Terms of Service</a>
+          </div>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>
