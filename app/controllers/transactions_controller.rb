@@ -15,7 +15,7 @@ class TransactionsController < ApplicationController
           cookies = get_cookies(response)
         end
 
-        data = TransactionsScrapperService.new(account, cookies, params[:page]).fetch
+        data = TransactionsScrapperService.new(account, cookies, refresh_params[:page]).fetch
 
         render json: data, status: :ok
       rescue StandardError, HTTParty::Error => e
@@ -35,7 +35,7 @@ class TransactionsController < ApplicationController
 
       transactions = account.transactions.where(date: start_date..end_date).order(date: :desc)
 
-      if transactions
+      if transactions.any?
         render json: TransactionSerializer.new(transactions).serializable_hash[:data].map { |acc| acc[:attributes] }, status: :ok
       else
         render json: { error: "Transactions not found" }, status: :not_found

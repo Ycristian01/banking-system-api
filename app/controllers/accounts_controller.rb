@@ -13,7 +13,7 @@ class AccountsController < ApplicationController
   def index
     accounts = current_user.accounts
 
-    if accounts
+    if accounts.any?
       render json: AccountSerializer.new(accounts).serializable_hash[:data].map { |acc| acc[:attributes] }, status: :ok
     else
       render json: { error: "Accounts not found" }, status: :not_found

@@ -4,4 +4,5 @@ module Constants
   BANK_PASSWORD = ENV["BANK_TESTING_PASSWORD"]
   LOGIN_EP = "/users/sign_in"
   DASHBOARD_EP = "/dashboard/bank_account/"
+  CURRENCYS = [ "USD", "EUR", "VES", "DOP", "COP" ]
 end
