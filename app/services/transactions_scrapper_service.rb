@@ -6,7 +6,8 @@ class TransactionsScrapperService
 
   ERRORS = {
     "transactions_failed" => "The transactions fetching request was not successful",
-    "attributes_left" => "The transaction attributes are incomplete:"
+    "attributes_left" => "The transaction attributes are incomplete:",
+    "service_unavailable" => "The API service is temporarily unavailable"
   }
 
   def initialize(account, cookies, page = 1)
@@ -40,7 +41,18 @@ class TransactionsScrapperService
 
     raise HTTParty::Error, ERRORS["transactions_failed"] unless response.success?
 
+    check_if_service_unavailable(response.body)
+
     response
+  end
+
+  def check_if_service_unavailable(html)
+    doc = Nokogiri::HTML(html)
+
+    error_container_exists = doc.css(".error-container")
+    error_message_exists = doc.at_css("h2")&.text&.strip == "Service Temporarily Unavailable"
+
+    raise HTTParty::Error, ERRORS["service_unavailable"] if error_container_exists && error_message_exists
   end
 
   def parse_transactions(html)

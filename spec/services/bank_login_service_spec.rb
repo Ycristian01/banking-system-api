@@ -10,7 +10,7 @@ RSpec.describe BankLoginService do
     let(:login_url) { "#{Constants::BANK_URL + Constants::LOGIN_EP}" }
 
     before do
-      allow(service).to receive(:fetch_bank_credentials).and_return([token, cookies])
+      allow(service).to receive(:fetch_bank_credentials).and_return([ token, cookies ])
       allow(HTTParty).to receive(:post).and_return(double(success?: true, headers: { "set-cookie" => cookies }))
     end
 

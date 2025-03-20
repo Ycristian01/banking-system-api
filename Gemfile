@@ -28,11 +28,11 @@ gem "bcrypt", "~> 3.1.7"
 gem "rack-cors"
 
 group :development, :test do
-  gem 'rspec-rails', '~> 7.0.0'
-  gem 'factory_bot_rails'
+  gem "rspec-rails", "~> 7.0.0"
+  gem "factory_bot_rails"
 end
 
-gem 'faker'
+gem "faker"
 
 # User auth
 gem "devise"

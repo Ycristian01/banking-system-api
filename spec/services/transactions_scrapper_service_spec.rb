@@ -40,8 +40,15 @@ RSpec.describe TransactionsScrapperService do
         expect(transaction.date).to eq("2025-03-18 18:37")
         expect(transaction.amount).to eq(-49.49.to_d)
       end
+    end
 
-      # it skip existing transactions
+    context "when transactions already exists in DB" do
+      let(:response_body) { file_fixture("/transactions/single-transaction.html").read }
+      let!(:existing_transaction) { create(:transaction, account: account, reference_id: "441a64d789a70db02d57") }
+
+      it "skip existing transactions" do
+        expect { service.fetch }.not_to change { Transaction.count }
+      end
     end
   end
 
@@ -50,9 +57,11 @@ RSpec.describe TransactionsScrapperService do
       allow(HTTParty).to receive(:get).and_return(double(success?: true, body: "<html></html>"))
     end
 
-    it "fetches transactions successfully" do
-      response = service.send(:fetch_transactions)
-      expect(response).to be_truthy
+    context "when the fetch request is successful" do
+      it "fetches transactions correctly" do
+        response = service.send(:fetch_transactions)
+        expect(response).to be_truthy
+      end
     end
 
     context "when request fails" do
@@ -62,6 +71,18 @@ RSpec.describe TransactionsScrapperService do
 
       it "raises an error" do
         expect { service.send(:fetch_transactions) }.to raise_error(HTTParty::Error, "The transactions fetching request was not successful")
+      end
+    end
+
+    context "when the API service is unavailable" do
+      let(:response_body) { file_fixture("/transactions/unavailable-transactions.html").read }
+
+      before do
+        allow(HTTParty).to receive(:get).and_return(double(success?: true, body: response_body))
+      end
+
+      it "raises an error" do
+        expect { service.send(:fetch_transactions) }.to raise_error(HTTParty::Error, "The API service is temporarily unavailable")
       end
     end
   end

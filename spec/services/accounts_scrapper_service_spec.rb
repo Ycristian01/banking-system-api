@@ -1,7 +1,7 @@
 require "rails_helper"
 
 RSpec.describe AccountsScrapperService do
-  let(:user) { create(:user) } # FactoryBot para crear un usuario
+  let(:user) { create(:user) }
   let(:service) { described_class.new(user) }
   let(:bank_login_service) { instance_double("BankLoginService") }
 
@@ -17,8 +17,7 @@ RSpec.describe AccountsScrapperService do
         allow(bank_login_service).to receive(:login).and_return(double(body: html_response))
       end
 
-      it "extracts, stores and returns accounts correctly" do
-        expect { service.fetch }.to change { Account.count }.by(5)
+      it "parses accounts correctly" do
         accounts = service.fetch
         expect(accounts).not_to be_empty
         expect(accounts).to all(include(
@@ -26,14 +25,26 @@ RSpec.describe AccountsScrapperService do
           account_type: a_kind_of(String),
           currency: a_kind_of(String),
           current_balance: a_kind_of(BigDecimal),
-          available_balance: a_kind_of(BigDecimal)
+          available_balance: a_kind_of(BigDecimal),
+          url_index: a_kind_of(Integer)
         ))
+      end
+
+      it "stores accounts correctly" do
+        expect { service.fetch }.to change { Account.count }.by(5)
+        account = Account.last
+        expect(account.account_number).to eq("8bff0e6ee99d9a289fa3")
+        expect(account.account_type).to eq("COP Account")
+        expect(account.currency).to eq("COP")
+        expect(account.current_balance).to eq(150000000.00.to_d)
+        expect(account.available_balance).to eq(150000000.00.to_d)
+        expect(account.url_index).to eq(5)
       end
     end
 
     context "when the account already exists" do
       let(:html_response) { file_fixture("/accounts/single-account-dashboard.html").read }
-      let!(:existing_account) { create(:account, user: user) }
+      let!(:existing_account) { create(:account, user: user, account_number: "36e56efc74f2e93cdebd") }
 
       before do
         allow(bank_login_service).to receive(:login).and_return(double(body: html_response))
@@ -45,6 +56,7 @@ RSpec.describe AccountsScrapperService do
         expect(existing_account.current_balance).to eq(19000)
         expect(existing_account.available_balance).to eq(7000)
         expect(existing_account.account_type).to eq("FAK Account")
+        expect(existing_account.url_index).to eq(3)
       end
     end
 

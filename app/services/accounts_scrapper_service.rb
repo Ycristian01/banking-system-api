@@ -31,7 +31,8 @@ class AccountsScrapperService
         existing_account.update!(
           account_type: account[:account_type],
           current_balance: account[:current_balance],
-          available_balance: account[:available_balance]
+          available_balance: account[:available_balance],
+          url_index: account[:url_index]
         )
         next
       end
@@ -43,7 +44,7 @@ class AccountsScrapperService
         current_balance: account[:current_balance],
         available_balance: account[:available_balance],
         currency: account[:currency],
-        url_index: index + 1 # IMPROVEMENT: get url_index from <a class="text-decoration-none" href="/dashboard/bank_account/1">
+        url_index: account[:url_index]
       )
     end
   end
@@ -51,19 +52,22 @@ class AccountsScrapperService
   def extract_accounts(html)
     doc = Nokogiri::HTML(html)
 
-    raise StandardError, ERRORS["not_in_dashboard"] unless doc.at("title")&.text == "Dashboard - My Accounts" # IMPROVEMENT: use global settings to set html classes
+    raise StandardError, ERRORS["not_in_dashboard"] unless doc.at("title")&.text == "Dashboard - My Accounts"
 
-    accounts = doc.css(".card.h-100.hover-shadow") # IMPROVEMENT: use global settings to set html classes
+    accounts = doc.css(".col-md-6.col-lg-4.mb-4")
 
-    return [] if accounts.empty?
+    return [] if accounts.size < 2
 
-    account_data = accounts.map do |account| # IMPROVEMENT: use global settings to set html classes
+    accounts.pop
+
+    account_data = accounts.map do |account|
       {
         account_number: account.at_css(".font-monospace")&.text&.strip,
         account_type: account.at_css(".card-title")&.text&.strip,
         currency: account.at_css("h3")&.text&.strip[0..2],
         current_balance: account.at_css("h3")&.text&.strip&.gsub(/[^\d.-]/, "").to_d,
-        available_balance: account.at_css("h4.text-success")&.text&.strip&.gsub(/[^\d.-]/, "").to_d
+        available_balance: account.at_css("h4.text-success")&.text&.strip&.gsub(/[^\d.-]/, "").to_d,
+        url_index: account.at_css(".text-decoration-none").attr("href").split("/").last.to_i
       }
     end
 
